@@ -118,11 +118,13 @@ export default function Home() {
   const [participantCount, setParticipantCount] = useState(0);
   const [heartAnimId, setHeartAnimId] = useState(null);
 
-  /* 로그인 폼 */
+  /* 로그인 모달 */
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const [loginName, setLoginName] = useState("");
   const [loginPhone, setLoginPhone] = useState("");
   const [loginError, setLoginError] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
+  const [loginCallback, setLoginCallback] = useState(null); // 로그인 후 실행할 콜백
 
   /* 출품 폼 */
   const [entryTitle, setEntryTitle] = useState("");
@@ -200,7 +202,14 @@ export default function Home() {
     return () => { supabase.removeChannel(channel); };
   }, [loadEntries, loadVoteCounts]);
 
-  /* ── 로그인 ── */
+  /* ── 로그인 필요 시 모달 열기 ── */
+  const requireLogin = (callback) => {
+    if (user) { callback(user); return; }
+    setLoginCallback(() => callback);
+    setShowLoginModal(true);
+  };
+
+  /* ── 로그인 처리 ── */
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoginError("");
@@ -217,9 +226,10 @@ export default function Home() {
       .eq("phone", phone)
       .single();
 
+    let loggedInUser = null;
     if (existing) {
-      setUser(existing);
-      showToast(`${existing.name}님, 다시 오셨군요!`);
+      loggedInUser = existing;
+      showToast(`${existing.name}님, 반갑습니다!`);
     } else {
       const { data: newUser, error } = await supabase
         .from("contest_participants")
@@ -231,10 +241,17 @@ export default function Home() {
         setLoginLoading(false);
         return;
       }
-      setUser(newUser);
+      loggedInUser = newUser;
       showToast(`${newUser.name}님, 환영합니다!`);
     }
+
+    setUser(loggedInUser);
+    setShowLoginModal(false);
     setLoginLoading(false);
+    setLoginName("");
+    setLoginPhone("");
+    if (loginCallback) loginCallback(loggedInUser);
+    setLoginCallback(null);
   };
 
   /* ── 이미지 처리 ── */
@@ -257,16 +274,11 @@ export default function Home() {
   };
 
   /* ── 출품 ── */
-  const handleSubmitEntry = async (e) => {
-    e.preventDefault();
-    if (!entryTitle.trim() || !entryImage) {
-      showToast("제목과 이미지를 입력해주세요.", "error");
-      return;
-    }
+  const doSubmitEntry = async (currentUser) => {
     setEntrySubmitting(true);
 
     const { error } = await supabase.from("contest_entries").insert({
-      participant_id: user.id,
+      participant_id: currentUser.id,
       title: entryTitle.trim(),
       description: entryDesc.trim() || null,
       image_data: entryImage,
@@ -278,18 +290,11 @@ export default function Home() {
       return;
     }
 
-    // 역할 업데이트
-    if (user.role === "voter") {
-      await supabase.from("contest_participants").update({ role: "both" }).eq("id", user.id);
-      setUser((p) => ({ ...p, role: "both" }));
-    }
-
     setEntryTitle("");
     setEntryDesc("");
     setEntryImage("");
     await loadEntries();
 
-    // 컨페티
     try {
       const confetti = (await import("canvas-confetti")).default;
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ["#ffd700", "#ff9500", "#ff6b6b", "#a855f7"] });
@@ -299,14 +304,20 @@ export default function Home() {
     setSection("gallery");
   };
 
-  /* ── 투표 ── */
-  const handleVote = async (entryId) => {
-    if (!user) { showToast("먼저 로그인해주세요.", "error"); return; }
-    if (votes.includes(entryId)) return;
+  const handleSubmitEntry = async (e) => {
+    e.preventDefault();
+    if (!entryTitle.trim() || !entryImage) {
+      showToast("제목과 이미지를 입력해주세요.", "error");
+      return;
+    }
+    requireLogin(doSubmitEntry);
+  };
 
+  /* ── 투표 ── */
+  const doVote = async (entryId, currentUser) => {
     const { error } = await supabase
       .from("contest_votes")
-      .insert({ voter_id: user.id, entry_id: entryId });
+      .insert({ voter_id: currentUser.id, entry_id: entryId });
 
     if (error) {
       showToast("투표 실패: " + error.message, "error");
@@ -318,6 +329,11 @@ export default function Home() {
     setHeartAnimId(entryId);
     setTimeout(() => setHeartAnimId(null), 500);
     showToast("투표 완료! 감사합니다 ❤️");
+  };
+
+  const handleVote = async (entryId) => {
+    if (votes.includes(entryId)) return;
+    requireLogin((currentUser) => doVote(entryId, currentUser));
   };
 
   /* ── 삭제 ── */
@@ -334,7 +350,6 @@ export default function Home() {
   const handleLogout = () => {
     setUser(null);
     setVotes([]);
-    setSection("home");
   };
 
   /* ── 정렬된 entries ── */
@@ -348,66 +363,6 @@ export default function Home() {
   );
 
   const totalVotes = Object.values(voteCounts).reduce((a, b) => a + b, 0);
-
-  /* ════════════════════════════════════════
-     로그인 화면
-     ════════════════════════════════════════ */
-  if (!user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4 relative">
-        <StarryBg />
-        <ToastContainer toasts={toasts} />
-
-        <div className="w-full max-w-md relative z-10 animate-scale-in">
-          {/* 달 */}
-          <div className="flex justify-center mb-6">
-            <div className="w-28 h-28 rounded-full bg-gradient-to-br from-yellow-200 via-yellow-300 to-amber-400 animate-pulse-glow flex items-center justify-center shadow-2xl">
-              <span className="text-5xl animate-float">🐰</span>
-            </div>
-          </div>
-
-          <div className="glass rounded-3xl p-8">
-            <div className="text-center mb-6">
-              <h1 className="text-2xl font-bold text-gradient-moon">조립공간</h1>
-              <p className="text-lg font-semibold text-white/90 mt-1">제1회 달토끼집 콘테스트</p>
-              <p className="text-white/50 text-sm mt-2">참여하려면 이름과 전화번호를 입력하세요</p>
-            </div>
-
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <input
-                  type="text"
-                  value={loginName}
-                  onChange={(e) => setLoginName(e.target.value)}
-                  placeholder="이름"
-                  className="w-full px-4 py-3.5 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/40 focus:border-amber-400/60 focus:bg-white/15 outline-none transition"
-                />
-              </div>
-              <div>
-                <input
-                  type="tel"
-                  value={loginPhone}
-                  onChange={(e) => setLoginPhone(e.target.value)}
-                  placeholder="전화번호 (010-1234-5678)"
-                  className="w-full px-4 py-3.5 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/40 focus:border-amber-400/60 focus:bg-white/15 outline-none transition"
-                />
-              </div>
-              {loginError && (
-                <p className="text-red-400 text-sm text-center">{loginError}</p>
-              )}
-              <button
-                type="submit"
-                disabled={loginLoading}
-                className="w-full py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 disabled:opacity-50 text-white font-bold rounded-xl shadow-lg shadow-amber-500/25 transition-all active:scale-[0.98]"
-              >
-                {loginLoading ? "확인 중..." : "참여하기 🌕"}
-              </button>
-            </form>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   /* ════════════════════════════════════════
      메인 앱
@@ -433,10 +388,21 @@ export default function Home() {
             <span className="font-bold text-gradient-moon text-sm">달토끼집 콘테스트</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-white/60">{user.name}님</span>
-            <button onClick={handleLogout} className="text-xs text-white/30 hover:text-white/60 transition">
-              나가기
-            </button>
+            {user ? (
+              <>
+                <span className="text-xs text-white/60">{user.name}님</span>
+                <button onClick={handleLogout} className="text-xs text-white/30 hover:text-white/60 transition">
+                  나가기
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => setShowLoginModal(true)}
+                className="text-xs px-3 py-1.5 bg-amber-500/20 text-amber-300 rounded-lg hover:bg-amber-500/30 transition"
+              >
+                로그인
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -647,7 +613,7 @@ export default function Home() {
             <h2 className="text-lg font-bold text-white mb-4">📸 출품하기</h2>
 
             {/* 내 출품작 */}
-            {entries.filter((e) => e.participant_id === user.id).length > 0 && (
+            {user && entries.filter((e) => e.participant_id === user.id).length > 0 && (
               <div className="mb-6">
                 <h3 className="text-sm font-medium text-white/50 mb-2">내 출품작</h3>
                 <div className="space-y-2">
@@ -981,7 +947,7 @@ export default function Home() {
                     투표 완료 ✓
                   </div>
                 )}
-                {selectedEntry.participant_id === user.id && (
+                {user && selectedEntry.participant_id === user.id && (
                   <button
                     onClick={() => handleDeleteEntry(selectedEntry.id)}
                     className="px-5 py-3.5 glass rounded-xl text-red-400 font-medium hover:bg-red-500/10 transition"
@@ -998,6 +964,57 @@ export default function Home() {
                 닫기
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── 로그인 모달 ── */}
+      {showLoginModal && (
+        <div
+          className="fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4 animate-fade-in"
+          onClick={() => { setShowLoginModal(false); setLoginCallback(null); setLoginError(""); }}
+        >
+          <div
+            className="glass rounded-3xl p-6 w-full max-w-sm animate-scale-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="text-center mb-5">
+              <div className="text-4xl mb-2">🐰</div>
+              <h3 className="text-lg font-bold text-white">참여하기</h3>
+              <p className="text-white/50 text-xs mt-1">이름과 전화번호를 입력해주세요</p>
+            </div>
+            <form onSubmit={handleLogin} className="space-y-3">
+              <input
+                type="text"
+                value={loginName}
+                onChange={(e) => setLoginName(e.target.value)}
+                placeholder="이름"
+                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/40 focus:border-amber-400/60 outline-none transition"
+              />
+              <input
+                type="tel"
+                value={loginPhone}
+                onChange={(e) => setLoginPhone(e.target.value)}
+                placeholder="전화번호 (010-1234-5678)"
+                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/40 focus:border-amber-400/60 outline-none transition"
+              />
+              {loginError && (
+                <p className="text-red-400 text-sm text-center">{loginError}</p>
+              )}
+              <button
+                type="submit"
+                disabled={loginLoading}
+                className="w-full py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 disabled:opacity-50 text-white font-bold rounded-xl shadow-lg shadow-amber-500/25 transition-all active:scale-[0.98]"
+              >
+                {loginLoading ? "확인 중..." : "확인 🌕"}
+              </button>
+            </form>
+            <button
+              onClick={() => { setShowLoginModal(false); setLoginCallback(null); setLoginError(""); }}
+              className="w-full mt-2 py-2 text-white/30 hover:text-white/50 text-sm transition"
+            >
+              닫기
+            </button>
           </div>
         </div>
       )}
