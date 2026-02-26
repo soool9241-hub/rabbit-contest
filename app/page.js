@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 
+
 /* ───────── 상수 ───────── */
 const TABS = ["출품작 보기", "출품하기", "결과 보기"];
 
