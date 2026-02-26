@@ -5,6 +5,14 @@ import { supabase } from "@/lib/supabase";
 
 const ADMIN_PW = "9241";
 
+function formatPhone(raw) {
+  if (!raw) return "";
+  const digits = raw.replace(/[^0-9]/g, "");
+  if (digits.length === 11) return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+  if (digits.length === 10) return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+  return raw;
+}
+
 export default function AdminPage() {
   const [authed, setAuthed] = useState(false);
   const [pw, setPw] = useState("");
@@ -135,7 +143,7 @@ export default function AdminPage() {
                   {entry.description && <p className="text-white/50 text-xs mt-0.5 truncate">{entry.description}</p>}
                   <div className="flex gap-4 mt-2 text-xs text-white/50">
                     <span>👤 {entry.contest_participants?.name}</span>
-                    <span>📞 {entry.contest_participants?.phone}</span>
+                    <span>📞 {formatPhone(entry.contest_participants?.phone)}</span>
                     <span>❤️ {voteCounts[entry.id] || 0}표</span>
                     <span>🕐 {new Date(entry.created_at).toLocaleDateString("ko-KR")}</span>
                   </div>
@@ -167,7 +175,7 @@ export default function AdminPage() {
                   <tr key={p.id} className="border-b border-white/5 hover:bg-white/5 transition">
                     <td className="py-3 px-2 text-white/30">{i + 1}</td>
                     <td className="py-3 px-2 text-white font-medium">{p.name}</td>
-                    <td className="py-3 px-2 text-white/60">{p.phone}</td>
+                    <td className="py-3 px-2 text-white/60">{formatPhone(p.phone)}</td>
                     <td className="py-3 px-2 text-center">{entryCounts[p.id] || 0}</td>
                     <td className="py-3 px-2 text-center">{voterCounts[p.id] || 0}/3</td>
                     <td className="py-3 px-2 text-white/40">{new Date(p.created_at).toLocaleDateString("ko-KR")}</td>

@@ -23,8 +23,31 @@ function timeAgo(dateStr) {
   return `${d}일 전`;
 }
 
+function formatPhone(raw) {
+  if (!raw) return "";
+  const digits = raw.replace(/[^0-9]/g, "");
+  if (digits.length === 11) return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+  if (digits.length === 10) return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+  return raw;
+}
+
 function getIsOpen() {
   return new Date() < DEADLINE;
+}
+
+function useCountdown() {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const diff = DEADLINE.getTime() - now;
+  if (diff <= 0) return { expired: true, days: 0, hours: 0, minutes: 0, seconds: 0 };
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const minutes = Math.floor((diff % 3600000) / 60000);
+  const seconds = Math.floor((diff % 60000) / 1000);
+  return { expired: false, days, hours, minutes, seconds };
 }
 
 /* ════════════════════════════════════════
@@ -105,6 +128,7 @@ function SkeletonCard() {
    ════════════════════════════════════════ */
 export default function Home() {
   const isOpen = getIsOpen();
+  const countdown = useCountdown();
 
   /* ── state ── */
   const [user, setUser] = useState(null);
@@ -462,9 +486,26 @@ export default function Home() {
                 각자의 개성이 담긴 달토끼집을 둘러보고<br />
                 가장 창의적이고 재미있는 작품에 투표해주세요 ✨
               </p>
-              {!isOpen && (
+              {countdown.expired ? (
                 <div className="mt-4 inline-block px-4 py-2 bg-red-500/20 text-red-300 rounded-xl text-sm font-medium">
                   출품 & 투표가 마감되었습니다
+                </div>
+              ) : (
+                <div className="mt-5 glass rounded-2xl p-4 inline-block">
+                  <p className="text-xs text-white/50 mb-2">마감까지 남은 시간</p>
+                  <div className="flex gap-3 justify-center">
+                    {[
+                      { value: countdown.days, label: "일" },
+                      { value: countdown.hours, label: "시" },
+                      { value: countdown.minutes, label: "분" },
+                      { value: countdown.seconds, label: "초" },
+                    ].map((t) => (
+                      <div key={t.label} className="text-center">
+                        <div className="text-2xl font-bold text-gradient-moon tabular-nums">{String(t.value).padStart(2, "0")}</div>
+                        <div className="text-[10px] text-white/40">{t.label}</div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -548,15 +589,6 @@ export default function Home() {
               </button>
             </div>
 
-            {/* 관리자 - 아주 작게 */}
-            <div className="text-center pt-8 pb-2">
-              <button
-                onClick={() => setShowAdminPrompt(true)}
-                className="text-[10px] text-white/10 hover:text-white/25 transition"
-              >
-                관리자
-              </button>
-            </div>
           </div>
         )}
 
@@ -738,7 +770,12 @@ export default function Home() {
                   </div>
 
                   <div className="glass rounded-xl p-3 text-xs text-white/50 text-center">
-                    출품 마감: <span className="text-amber-300 font-medium">3월 5일</span> · 출품 시 투표 {MAX_VOTES}표 제공
+                    <div>출품 마감: <span className="text-amber-300 font-medium">3월 5일</span> · 출품 시 투표 {MAX_VOTES}표 제공</div>
+                    {!countdown.expired && (
+                      <div className="mt-1.5 text-amber-300/80 font-medium tabular-nums">
+                        남은 시간: {countdown.days}일 {String(countdown.hours).padStart(2,"0")}:{String(countdown.minutes).padStart(2,"0")}:{String(countdown.seconds).padStart(2,"0")}
+                      </div>
+                    )}
                   </div>
 
                   <button type="submit" disabled={entrySubmitting}
@@ -984,6 +1021,13 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      {/* 관리자 버튼 - 희미하게 */}
+      <div className="fixed bottom-16 right-3 z-40">
+        <button onClick={() => setShowAdminPrompt(true)} className="text-[9px] text-white/[0.07] hover:text-white/20 transition">
+          관리자
+        </button>
+      </div>
 
       {/* 하단 네비게이션 */}
       <nav className="fixed bottom-0 left-0 right-0 z-40 glass-light">
