@@ -1024,7 +1024,7 @@ export default function Home() {
 
       {/* 관리자 버튼 - 희미하게 */}
       <div className="fixed bottom-16 right-3 z-40">
-        <button onClick={() => setShowAdminPrompt(true)} className="text-[9px] text-white/[0.07] hover:text-white/20 transition">
+        <button onClick={() => setShowAdminPrompt(true)} className="text-[10px] text-white/15 hover:text-white/40 transition">
           관리자
         </button>
       </div>
