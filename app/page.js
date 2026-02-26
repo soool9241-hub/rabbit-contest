@@ -895,6 +895,19 @@ export default function Home() {
                 시간을 선물해보세요. 🌕
               </p>
             </div>
+
+            {/* 사전예약 버튼 */}
+            <div className="relative group">
+              <button
+                disabled
+                className="w-full py-4 bg-gradient-to-r from-amber-500/40 to-orange-500/40 text-white/60 font-bold rounded-xl cursor-not-allowed transition text-base"
+              >
+                사전예약하기
+              </button>
+              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-4 py-2 bg-black/90 text-white text-sm rounded-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
+                신청이 마감되었습니다 😢
+              </div>
+            </div>
           </div>
         )}
       </main>
