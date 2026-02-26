@@ -12,13 +12,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Rabbit Contest - 토끼 콘테스트",
-  description: "토끼 콘테스트 투표 시스템",
+  title: "제1회 조립공간 달토끼집 콘테스트 🐰🏠",
+  description: "각자의 개성이 담긴 달토끼집을 둘러보고 가장 창의적이고 재미있는 작품에 투표해주세요!",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="ko">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
