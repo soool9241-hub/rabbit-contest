@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 /* ════════════════════════════════════════
    상수
    ════════════════════════════════════════ */
-const DEADLINE = new Date("2026-03-05T23:59:59+09:00");
+const DEADLINE = new Date("2026-03-04T12:00:00+09:00"); // 3월 4일 오후 12시
 const MAX_VOTES = 3;
 
 /* ════════════════════════════════════════
@@ -294,7 +294,7 @@ export default function Home() {
     if (!entryName.trim()) { showToast("출품자 이름을 입력해주세요.", "error"); return; }
     const phone = entryPhone.replace(/[^0-9]/g, "");
     if (!phone) { showToast("연락처를 입력해주세요.", "error"); return; }
-    if (!isOpen) { showToast("출품 기간이 마감되었습니다.", "error"); return; }
+    if (!isOpen) { showToast("마감되었습니다. (3월 4일 오후 12시 마감)", "error"); return; }
 
     setEntrySubmitting(true);
 
@@ -349,7 +349,7 @@ export default function Home() {
 
   /* ── 투표 ── */
   const doVote = async (entryId, currentUser) => {
-    if (!isOpen) { showToast("투표 기간이 마감되었습니다.", "error"); return; }
+    if (!isOpen) { showToast("투표가 마감되었습니다. (3월 4일 오후 12시 마감)", "error"); return; }
 
     // 본인 출품작 투표 방지
     const entry = entries.find((e) => e.id === entryId);
@@ -448,7 +448,7 @@ export default function Home() {
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-xl animate-float-slow">🐰</span>
-            <span className="font-bold text-gradient-moon text-sm">달토끼집 콘테스트</span>
+            <span className="font-bold text-gradient-moon text-sm">달토끼집 자랑 경진대회</span>
           </div>
           <div className="flex items-center gap-2">
             {user ? (
@@ -480,15 +480,19 @@ export default function Home() {
                 </div>
               </div>
               <h1 className="text-2xl font-bold text-gradient-moon mb-2">
-                🌕 제1회 조립공간<br />달토끼집 콘테스트 🐰🏠
+                🌕 달토끼집 자랑<br />경진대회 🐰🏠
               </h1>
               <p className="text-white/60 text-sm leading-relaxed mt-4 max-w-sm mx-auto">
                 각자의 개성이 담긴 달토끼집을 둘러보고<br />
                 가장 창의적이고 재미있는 작품에 투표해주세요 ✨
               </p>
+              <div className="mt-3 space-y-1 text-xs text-white/50 max-w-sm mx-auto">
+                <p>🏅 최다 득표 작품에 원데이 워크샵 무료 초대!</p>
+                <p>🎉 투표 참여자 추첨을 통해 선물 증정!</p>
+              </div>
               {countdown.expired ? (
                 <div className="mt-4 inline-block px-4 py-2 bg-red-500/20 text-red-300 rounded-xl text-sm font-medium">
-                  출품 & 투표가 마감되었습니다
+                  콘테스트가 종료되었습니다
                 </div>
               ) : (
                 <div className="mt-5 glass rounded-2xl p-4 inline-block">
@@ -525,11 +529,11 @@ export default function Home() {
             </div>
 
             <div className="glass rounded-2xl p-5">
-              <h3 className="font-bold text-amber-300 mb-3">🐰 콘테스트 일정</h3>
+              <h3 className="font-bold text-amber-300 mb-3">🐰 응모 일정</h3>
               <div className="space-y-3 text-sm">
                 {[
-                  { date: "~ 3.5", text: "출품 & 투표 마감", highlight: true },
-                  { date: "3.5 이후", text: "최다 득표자 확인 & 추첨 발표" },
+                  { date: "~ 3월 4일(화) 오후 12시", text: "응모 & 투표 마감 (1인 3표)", highlight: isOpen },
+                  { date: "3월 5일(수)", text: "투표 결과 발표 🎉", highlight: false },
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-3">
                     <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${item.highlight ? "bg-red-500/30" : "bg-amber-500/20"}`}>
@@ -548,9 +552,9 @@ export default function Home() {
               <h3 className="font-bold text-amber-300 mb-3">🏅 시상 내역</h3>
               <div className="space-y-2.5 text-sm">
                 {[
-                  { icon: "🥇", prize: "최다 득표자 (1명)", desc: "원데이 워크샵 무료 초대" },
-                  { icon: "🌟", prize: "인기상 (1명)", desc: "원데이 워크샵 무료 초대" },
-                  { icon: "🎁", prize: "투표 참여자 추첨 (2명)", desc: "조립공간 미니어처 세트" },
+                  { icon: "🥇", prize: "최다 득표자(1명)", desc: "원데이 워크샵 무료 초대" },
+                  { icon: "🌟", prize: "인기상(1명)", desc: "원데이 워크샵 무료 초대" },
+                  { icon: "🎁", prize: "투표 참여자 중 추첨(2명)", desc: "조립공간 미니어처 세트" },
                 ].map((item, i) => (
                   <div key={i} className="flex items-center gap-3 glass rounded-xl p-3">
                     <span className="text-2xl">{item.icon}</span>
@@ -564,13 +568,13 @@ export default function Home() {
             </div>
 
             <div className="glass rounded-2xl p-5">
-              <h3 className="font-bold text-amber-300 mb-3">🌕 참여 방법</h3>
+              <h3 className="font-bold text-amber-300 mb-3">🌕 콘테스트 참여 방법</h3>
               <div className="space-y-2 text-sm text-white/70">
                 {[
-                  "달토끼집 완성 후 사진 촬영 📸",
-                  "'출품' 탭에서 사진·이름·연락처 입력 후 출품",
-                  `출품자에게 투표 ${MAX_VOTES}표 제공 (본인 작품 제외)`,
-                  "마감 전까지 투표 변경 가능!",
+                  "달토끼집 완성 🏠",
+                  "아이와 함께 사진 촬영 📸",
+                  "본 게시판에 사진 업로드",
+                  "마음에 드는 달토끼집 3곳 투표 🗳️",
                 ].map((step, i) => (
                   <div key={i} className="flex items-center gap-3">
                     <div className="w-6 h-6 rounded-full bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center text-xs font-bold text-white shrink-0">{i + 1}</div>
@@ -578,6 +582,10 @@ export default function Home() {
                   </div>
                 ))}
               </div>
+            </div>
+
+            <div className="glass rounded-xl p-4 text-center text-sm text-white/60 italic">
+              과연 최고의 달토끼집은 누구의 작품일까요? 🐰✨
             </div>
 
             <div className="flex gap-3">
@@ -614,10 +622,15 @@ export default function Home() {
             </div>
 
             {/* 투표 안내 배너 */}
-            {user && isSubmitter && isOpen && (
+            {isOpen && user && isSubmitter && (
               <div className="glass rounded-xl p-3 mb-4 flex items-center justify-between">
                 <span className="text-xs text-white/70">작품을 눌러 투표하세요! (❤️ 다시 누르면 취소)</span>
                 <span className="text-xs font-bold text-amber-300">남은 투표: {remainingVotes}/{MAX_VOTES}</span>
+              </div>
+            )}
+            {!isOpen && (
+              <div className="glass rounded-xl p-3 mb-4 text-center">
+                <span className="text-xs text-white/50">응모 & 투표가 마감되었습니다 (3월 5일 중 결과 발표)</span>
               </div>
             )}
 
@@ -673,8 +686,8 @@ export default function Home() {
             {!isOpen ? (
               <div className="text-center py-20">
                 <div className="text-5xl mb-4">⏰</div>
-                <p className="text-white/60 text-lg font-medium">출품이 마감되었습니다</p>
-                <p className="text-white/40 text-sm mt-2">마감일: 3월 5일</p>
+                <p className="text-white/60 text-lg font-medium">응모가 마감되었습니다</p>
+                <p className="text-white/40 text-sm mt-2">응모 마감: 3월 4일(화) 오후 12시</p>
                 <button onClick={() => setSection("gallery")} className="mt-6 px-6 py-3 glass rounded-xl text-white/70 hover:bg-white/10 transition text-sm">
                   출품작 둘러보기 →
                 </button>
@@ -776,10 +789,10 @@ export default function Home() {
                   </div>
 
                   <div className="glass rounded-xl p-3 text-xs text-white/50 text-center">
-                    <div>출품 마감: <span className="text-amber-300 font-medium">3월 5일</span> · 출품 시 투표 {MAX_VOTES}표 제공</div>
+                    <div>응모 마감: <span className="text-amber-300 font-medium">3월 4일(화) 오후 12시</span> · 출품 시 투표 {MAX_VOTES}표 제공</div>
                     {!countdown.expired && (
                       <div className="mt-1.5 text-amber-300/80 font-medium tabular-nums">
-                        남은 시간: {countdown.days}일 {String(countdown.hours).padStart(2,"0")}:{String(countdown.minutes).padStart(2,"0")}:{String(countdown.seconds).padStart(2,"0")}
+                        마감까지: {countdown.days}일 {String(countdown.hours).padStart(2,"0")}:{String(countdown.minutes).padStart(2,"0")}:{String(countdown.seconds).padStart(2,"0")}
                       </div>
                     )}
                   </div>
@@ -818,7 +831,7 @@ export default function Home() {
 
             {!isOpen && (
               <div className="glass rounded-xl p-3 mb-4 text-center text-sm text-red-300/80">
-                투표가 마감되었습니다 — 최종 결과
+                투표가 마감되었습니다 — 3월 5일 중 결과 발표
               </div>
             )}
 

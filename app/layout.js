@@ -12,8 +12,8 @@ const geistMono = Geist_Mono({
 });
 
 const SITE_URL = "https://rabbit-contest.vercel.app";
-const TITLE = "제1회 조립공간 달토끼집 콘테스트 🐰🏠";
-const DESC = "각자의 개성이 담긴 달토끼집을 둘러보고 가장 창의적이고 재미있는 작품에 투표해주세요! ✨";
+const TITLE = "달토끼집 자랑 경진대회 🐰🏠";
+const DESC = "각자의 개성이 담긴 달토끼집을 둘러보고 가장 창의적이고 재미있는 작품에 투표해주세요! 🏅최다 득표 작품에 원데이 워크샵 무료 초대!";
 
 export const metadata = {
   title: TITLE,

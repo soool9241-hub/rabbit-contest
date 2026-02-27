@@ -96,7 +96,7 @@ export default function AdminPage() {
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div>
             <h1 className="font-bold text-lg">🐰 관리자 대시보드</h1>
-            <p className="text-xs text-white/40">달토끼집 콘테스트</p>
+            <p className="text-xs text-white/40">달토끼집 자랑 경진대회</p>
           </div>
           <div className="flex gap-3 items-center">
             <button onClick={load} className="text-xs px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg transition">🔄 새로고침</button>

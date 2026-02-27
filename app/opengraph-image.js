@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "제1회 조립공간 달토끼집 콘테스트";
+export const alt = "달토끼집 자랑 경진대회";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -85,7 +85,7 @@ export default function Image() {
               lineHeight: 1.3,
             }}
           >
-            🌕 제1회 달토끼집 콘테스트 🏠
+            🌕 달토끼집 자랑 경진대회 🏠
           </span>
         </div>
 
@@ -99,9 +99,9 @@ export default function Image() {
             lineHeight: 1.5,
           }}
         >
-          각자의 개성이 담긴 달토끼집을 둘러보고
+          🏅 최다 득표 작품에 원데이 워크샵 무료 초대!
           <br />
-          가장 창의적이고 재미있는 작품에 투표해주세요 ✨
+          🎉 투표 참여자 추첨을 통해 선물 증정!
         </p>
 
         {/* 하단 배지 */}
@@ -112,7 +112,7 @@ export default function Image() {
             marginTop: 32,
           }}
         >
-          {["📸 출품", "❤️ 투표", "🏆 시상"].map((text) => (
+          {["📸 응모~3.4 12시", "🗳️ 투표 1인3표", "🏆 3.5 발표"].map((text) => (
             <div
               key={text}
               style={{
